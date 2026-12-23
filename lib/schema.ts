@@ -1,0 +1,1 @@
+  // контракт ответа: summary + tasks (zod)
