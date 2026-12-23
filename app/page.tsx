@@ -1,69 +1,109 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { type Summary } from "@/lib/schema";
+
+// Состояние UI
+type UiState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: Summary }
+  | { status: "error"; message: string };
 
 export default function Home() {
+  const [text, setText] = useState("");  // текст встречи
+  const [state, setState] = useState<UiState>({ status: "idle" });
+  const [lastSubmittedText, setLastSubmittedText] = useState("");
+
+
+  // Обработчик отправки
+  async function handleSubmit() {
+    // Валидация на клиенте
+    if (text.trim() === "") {
+      setState({ status: "error", message: "Введите текст встречи" });
+      return;
+    }
+    
+    if (text.trim() === lastSubmittedText) {
+      setState({ status: "error", message: "Этот текст уже обработан. Измените текст или обновите страницу." });
+      return;
+    }
+
+    setState({ status: "loading" });
+
+    try {
+      const res = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Ошибка при обработке");
+      }
+
+      setState({ status: "success", data });
+      setLastSubmittedText(text.trim());
+    } catch (err) {
+      setState({
+        status: "error",
+        message: err instanceof Error ? err.message : "Неизвестная ошибка",
+      });
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen p-8 max-w-3xl mx-auto">
+      <h1 className="text-5xl font-bold mb-4 animate-fade-in-up">Саммари встречи</h1>
+
+      {/* Поле ввода */}
+      <textarea
+        className="w-full h-48 p-3 border rounded mb-4 border rounded-2xl animate-fade-in-up bg-gray-700"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Вставьте текст встречи..."
+      />
+
+      {/* Кнопка */}
+      <button
+        className="px-3 py-3 bg-blue-700 text-white rounded disabled:opacity-50 rounded-2xl animate-fade-in-up"
+        onClick={handleSubmit}
+        disabled={state.status === "loading"}
+      >
+        {state.status === "loading" ? "Обработка..." : "Суммаризировать"}
+      </button>
+
+      {/* Результат */}
+      {state.status === "success" && (
+        <div className="mt-6">
+          <h2 className="text-xl font-semibold mb-2">Резюме</h2>
+          <p>{state.data.summary}</p>
+
+          <h2 className="text-xl font-semibold mt-4 mb-2">Задачи</h2>
+          {state.data.tasks.length === 0 ? (
+            <p>Задачи не обсуждались.</p>
+          ) : (
+            <ul className="list-disc pl-6">
+              {state.data.tasks.map((task, i) => (
+                <li key={i}>
+                  {task.assignee && <strong>{task.assignee} — </strong>}
+                  {task.text}
+                  {task.due && <span> (срок: {task.due})</span>}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      {/* Ошибка */}
+      {state.status === "error" && (
+        <div className="mt-4 p-3 bg-red-100 text-red-800 rounded">
+          {state.message}
         </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
