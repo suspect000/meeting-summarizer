@@ -147,8 +147,8 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen p-8 max-w-3xl mx-auto">
-      <h1 className="text-5xl font-bold mb-4 animate-fade-in-up">
+    <main className="min-h-screen p-8 max-w-4xl w-full mx-auto">
+      <h1 className="text-5xl text-center font-bold mb-4 animate-fade-in-up">
         Саммари встречи
       </h1>
 
@@ -157,7 +157,7 @@ export default function Home() {
         ref={textareaRef}
         className="w-full p-4 border-2 border-gray-200 rounded-lg focus:border-blue-500 
         focus:ring-2 focus:ring-blue-200 transition-all resize-none 
-        overflow-hidden transition-[height] duration-300 ease-out animate-fade-in-up
+        overflow-hidden duration-800 ease-out animate-fade-in-up
         mb-3"
         value={text}
         onChange={(e) => {
@@ -171,7 +171,7 @@ export default function Home() {
         rows={1}
       />
 
-      <div className="flex justify-between items-center mb-3 text-sm justify-end">
+      <div className="flex items-center mb-3 text-sm justify-end">
         <span
           className={
             text.length === 0 ? "invisible" : "text-gray-500 dark:text-gray-400"
