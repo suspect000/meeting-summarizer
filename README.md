@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meeting Summarizer
 
-## Getting Started
+Веб-приложение для анализа стенограмм встреч. Извлекает резюме и список задач с помощью AI.
 
-First, run the development server:
+## Стек
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- DeepSeek API (V4 Pro)
+- Zod (валидация)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Запуск локально
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Клонируйте репозиторий:
+   git clone ...
+2. Установите зависимости:
+   npm install
+3. Создайте `.env.local` и добавьте ключ:
+   DEEPSEEK_API_KEY=sk-...
+4. Запустите:
+   npm run dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Как это работает
+1. Пользователь вводит текст.
+2. Клиент валидирует длину (>50 символов).
+3. Сервер отправляет запрос в DeepSeek с промптом для извлечения JSON.
+4. Ответ валидируется через Zod (защита от галлюцинаций модели).
+5. Результат рендерится с анимацией.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Особенности
+- Авто-высота textarea.
+- Плавное появление результатов (CSS Grid trick).
+- Экспорт в TXT/XML с датой.
+- Защита от повторных отправок одного текста.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Что можно улучшить
+- Добавить стриминг ответа (сейчас ждём полный ответ).
+- Историю запросов (localStorage).
+- Переключатель тем приложения.
